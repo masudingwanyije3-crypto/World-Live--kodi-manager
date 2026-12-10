@@ -1,0 +1,2279 @@
+$html = @'
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0284c7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="World Live Kodi">
+<title>World Live � Kodi Manager (v13)</title>
+<style>
+  :root {
+    --bg-grad: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #38bdf8 100%);
+    --card-bg: rgba(255, 255, 255, 0.98);
+    --bar-bg: rgba(255, 255, 255, 0.88);
+    --pill-bldg-bg: #e0f2fe;
+    --pill-bldg-border: #7dd3fc;
+    --text-main: #0f172a;
+    --text-blue: #0369a1;
+    --text-muted: #475569;
+    --border-col: rgba(15, 23, 42, 0.14);
+    --input-bg: #f1f5f9;
+    --auto-bg: #e0f2fe;
+    --table-head: #1e3a8a;
+    --shadow: 0 10px 28px rgba(2, 132, 199, 0.22);
+  }
+  body.dark-mode {
+    --bg-grad: linear-gradient(135deg, #090d16 0%, #0f172a 55%, #1e293b 100%);
+    --card-bg: rgba(30, 41, 59, 0.99);
+    --bar-bg: rgba(30, 41, 59, 0.92);
+    --pill-bldg-bg: rgba(14, 165, 233, 0.18);
+    --pill-bldg-border: rgba(56, 189, 248, 0.35);
+    --text-main: #f8fafc;
+    --text-blue: #38bdf8;
+    --text-muted: #cbd5e1;
+    --border-col: rgba(255, 255, 255, 0.16);
+    --input-bg: #0f172a;
+    --auto-bg: rgba(2, 132, 199, 0.22);
+    --table-head: #0f172a;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    width: 100%; max-width: 100vw;
+    overflow-y: auto;
+    overflow-x: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-grad);
+    color: var(--text-main);
+    transition: background 0.25s ease, color 0.25s ease;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input, select, textarea {
+    -webkit-user-select: auto !important;
+    user-select: auto !important;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+    padding: 10px 18px;
+    background: rgba(15, 23, 42, 0.16);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    position: relative; z-index: 20;
+  }
+  .topbar-title {
+    font-size: 19px; font-weight: 800; color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    margin: 0; text-align: center; flex: 1;
+  }
+  .pill-btn {
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(15, 23, 42, 0.52);
+    color: #fff; font-weight: 700; font-size: 12px;
+    padding: 6px 13px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none;
+  }
+  .pill-btn.danger { background: #dc2626; border-color: #ef4444; }
+  .pill-btn.home-pill { background: rgba(255,255,255,0.22); color: #fff; }
+  .pill-btn.owner-pill { background: #0f766e; border-color: #14b8a6; }
+  .pill-btn.wa-btn { background: #16a34a; border-color: #22c55e; }
+  .pill-btn.inperson-btn { background: #d97706; border-color: #f59e0b; }
+
+  .plan-status-bar {
+    width: 100%; max-width: 560px; margin: 0 auto 10px;
+    background: #e0f2fe; color: #0369a1;
+    border: 1.5px solid #38bdf8;
+    border-radius: 12px; padding: 8px 13px;
+    font-size: 12.5px; font-weight: 800;
+    display: none; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .plan-status-bar.warn {
+    background: #fef3c7; color: #92400e; border-color: #f59e0b;
+  }
+  .plan-status-bar.lifetime {
+    background: #dcfce7; color: #166534; border-color: #22c55e;
+  }
+
+  .lock-wrap {
+    min-height: calc(100vh - 54px);
+    overflow-y: auto;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px 14px;
+  }
+  .lock-card {
+    width: 100%; max-width: 490px;
+    background: var(--card-bg);
+    border-radius: 18px; padding: 20px 22px;
+    box-shadow: var(--shadow);
+    border: 2px solid #0284c7;
+  }
+
+  .plan-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0 14px;
+  }
+  @media (max-width: 440px) { .plan-grid { grid-template-columns: 1fr; } }
+  .plan-choice-card {
+    background: var(--input-bg);
+    border: 2px solid var(--border-col);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+  .plan-choice-card.selected {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+  }
+  body.dark-mode .plan-choice-card.selected {
+    background: rgba(2, 132, 199, 0.28);
+  }
+  .plan-choice-price { font-size: 17px; font-weight: 900; color: var(--text-blue); display: block; margin-bottom: 3px; }
+  .plan-choice-desc { font-size: 12.5px; font-weight: 700; color: var(--text-main); display: block; }
+
+  .btn-pay-methods {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #f59e0b;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .btn-pay-methods:hover { background: #fde68a; }
+
+  .net-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .net-pay-card {
+    background: var(--input-bg);
+    border: 1.5px solid var(--border-col);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .net-pay-card.selected { background: #dcfce7; border-color: #16a34a; }
+  body.dark-mode .net-pay-card.selected { background: rgba(22, 163, 74, 0.25); }
+  .net-title { font-size: 13px; font-weight: 800; color: var(--text-main); }
+  .net-num { font-family: monospace; font-size: 14.5px; font-weight: 900; color: var(--text-blue); }
+
+  .device-id-box {
+    background: var(--input-bg);
+    border: 1.5px dashed #0284c7;
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .device-id-code {
+    font-family: monospace;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--text-blue);
+  }
+  .methods-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin: 10px 0 12px;
+  }
+  @media (max-width: 440px) { .methods-split { grid-template-columns: 1fr; } }
+
+  .auth-wrap {
+    min-height: calc(100vh - 54px);
+    overflow-y: auto;
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px 14px;
+  }
+  .auth-card {
+    width: 100%; max-width: 450px;
+    background: var(--card-bg);
+    border-radius: 18px; padding: 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-col);
+  }
+  .auth-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 16px;
+  }
+  .auth-head h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--text-blue); }
+  .auth-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .auth-tab {
+    padding: 10px; border-radius: 10px; border: 1px solid var(--border-col);
+    font-weight: 700; font-size: 14px; cursor: pointer;
+    background: var(--input-bg); color: var(--text-main);
+  }
+  .auth-tab.active {
+    background: #1d4ed8; color: #fff; border-color: #1d4ed8;
+  }
+
+  .field { margin-bottom: 11px; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 800;
+    margin-bottom: 4px; color: var(--text-main);
+  }
+  .field input, .field select {
+    width: 100%; padding: 9px 11px; border-radius: 10px;
+    border: 1px solid var(--border-col);
+    background: var(--input-bg); color: var(--text-main);
+    font-size: 14px; outline: none;
+  }
+  .field input[readonly] {
+    background: var(--auto-bg);
+    font-weight: 800;
+    color: var(--text-blue);
+    border-style: dashed;
+  }
+  .field input:focus, .field select:focus {
+    border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .btn-submit {
+    width: 100%; padding: 11px; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 800; color: #fff; cursor: pointer;
+    background: #15803d; margin-top: 4px;
+  }
+  .btn-submit.blue { background: #1d4ed8; }
+  .btn-submit.amber { background: #d97706; }
+  .auth-msg {
+    margin-top: 10px; font-size: 13px; font-weight: 700;
+    color: #dc2626; text-align: center;
+  }
+
+  .main-wrap {
+    max-width: 960px; margin: 0 auto;
+    min-height: calc(100vh - 54px);
+    padding: 14px 14px 24px;
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+  }
+  .action-row {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 10px; margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .act-btn {
+    padding: 9px 18px; border-radius: 10px; border: none;
+    color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  }
+  .act-btn.jengo { background: #0284c7; }
+  .act-btn.mpangaji { background: #16a34a; }
+  .act-btn.malipo { background: #0369a1; }
+
+  .expiry-alert-banner {
+    width: 100%; max-width: 560px; margin: 0 auto 12px;
+    background: #fef3c7; color: #92400e;
+    border: 1.5px solid #f59e0b;
+    border-radius: 12px; padding: 9px 14px;
+    font-size: 13px; font-weight: 800;
+    display: none; align-items: center; justify-content: space-between;
+    gap: 8px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.22);
+    flex-shrink: 0;
+  }
+
+  .center-summary-card {
+    width: 100%; max-width: 560px; margin: 0 auto 16px;
+    background: var(--card-bg);
+    border-radius: 16px; padding: 16px 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-col);
+    flex-shrink: 0;
+  }
+  .stats-3-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 8px; text-align: center; margin-bottom: 12px;
+  }
+  .stat-box {
+    padding: 6px 4px; border-radius: 10px; cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .stat-box:hover { background: rgba(2, 132, 199, 0.08); }
+  .stat-lbl { font-size: 13px; font-weight: 700; color: var(--text-blue); margin-bottom: 4px; }
+  .stat-num { font-size: 20px; font-weight: 900; color: var(--text-blue); }
+  .stat-num.taken { color: #dc2626; }
+
+  .bldg-pills-col {
+    display: flex; flex-direction: column; gap: 7px; align-items: center;
+    max-height: 150px; overflow-y: auto;
+  }
+  .bldg-pill-btn {
+    width: 100%; max-width: 440px;
+    padding: 7px 14px; border-radius: 999px;
+    background: var(--pill-bldg-bg);
+    border: 1px solid var(--pill-bldg-border);
+    color: var(--text-blue);
+    font-size: 12px; font-weight: 800;
+    cursor: pointer; text-align: center;
+  }
+
+  .trigger-bar {
+    width: 100%;
+    background: var(--bar-bg);
+    border: 1px solid var(--border-col);
+    border-radius: 12px;
+    padding: 13px 18px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    font-size: 15px; font-weight: 800; color: var(--text-blue);
+    flex-shrink: 0;
+  }
+  .count-badge {
+    background: #cbd5e1; color: #0f172a;
+    padding: 2px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 800;
+  }
+
+  .sheet-backdrop {
+    display: none;
+    position: fixed;
+    top: 66px;
+    left: 0; right: 0; bottom: 0;
+    z-index: 600;
+    background: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(2px);
+    padding: 0 12px 14px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .sheet-backdrop.open { display: flex; }
+
+  .sheet-window {
+    width: 100%; max-width: 940px;
+    height: 100%;
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border-col);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.34);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .sheet-header {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border-col);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-shrink: 0;
+    background: var(--card-bg);
+  }
+  .sheet-header h3 {
+    margin: 0; font-size: 16px; font-weight: 800; color: var(--text-blue);
+  }
+  .sheet-subbar {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border-col);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; flex-shrink: 0;
+    background: rgba(2, 132, 199, 0.05);
+  }
+  .sheet-content-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 14px 14px;
+  }
+  .tick-hint {
+    font-size: 12px; color: var(--text-muted);
+    margin-bottom: 6px; flex-shrink: 0;
+  }
+
+  .table-scroll-box {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow-y: scroll;
+    overflow-x: scroll;
+    scrollbar-gutter: stable both-edges;
+    border: 1px solid var(--border-col);
+    border-radius: 10px;
+    background: var(--card-bg);
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-scroll-box::-webkit-scrollbar { width: 12px; height: 12px; }
+  .table-scroll-box::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 8px; }
+  .table-scroll-box::-webkit-scrollbar-thumb { background: #0284c7; border-radius: 8px; border: 2px solid #e2e8f0; }
+  .table-scroll-box::-webkit-scrollbar-thumb:hover { background: #0369a1; }
+
+  .rev-badge {
+    background: #dcfce7; color: #166534;
+    padding: 5px 11px; border-radius: 8px;
+    font-weight: 800; font-size: 12px;
+  }
+  .backup-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bk-btn {
+    padding: 6px 11px; border-radius: 8px; border: none;
+    font-weight: 700; font-size: 12px; cursor: pointer; color: #fff;
+  }
+  .bk-btn.save { background: #0f766e; }
+  .bk-btn.load { background: #334155; }
+
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  th {
+    background: var(--table-head); color: #fff;
+    text-align: left; padding: 9px 11px; font-size: 12px; font-weight: 700;
+    position: sticky; top: 0; z-index: 2;
+  }
+  td {
+    padding: 9px 11px; border-bottom: 1px solid var(--border-col);
+    font-size: 13px; vertical-align: middle;
+  }
+  tr.row-warning { background: rgba(245, 158, 11, 0.14); }
+  .badge-paid {
+    background: #dcfce7; color: #15803d; padding: 3px 8px;
+    border-radius: 6px; font-weight: 800; font-size: 12px; display: inline-block;
+  }
+  .badge-warn {
+    background: #fef3c7; color: #b45309; border: 1px solid #f59e0b;
+    padding: 3px 8px; border-radius: 6px; font-weight: 800; font-size: 11px; display: inline-block;
+  }
+  .badge-unpaid {
+    background: #fee2e2; color: #b91c1c; padding: 3px 8px;
+    border-radius: 6px; font-weight: 800; font-size: 12px; display: inline-block;
+  }
+  .btn-hama {
+    background: #dc2626; color: #fff; border: none;
+    padding: 5px 10px; border-radius: 6px; font-weight: 700;
+    font-size: 12px; cursor: pointer;
+  }
+  .link-risiti {
+    color: #0284c7; font-weight: 800; text-decoration: underline;
+    background: none; border: none; cursor: pointer; font-size: 13px;
+  }
+
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(3px);
+    align-items: flex-start; justify-content: center;
+    padding: 66px 14px 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 470px; max-height: 100%; overflow-y: auto;
+    background: var(--card-bg); border-radius: 18px; padding: 18px 20px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    border: 1px solid var(--border-col);
+  }
+  .modal-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-col);
+  }
+  .modal-top h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--text-blue); }
+  .close-x {
+    background: rgba(15, 23, 42, 0.12); border: none;
+    width: 32px; height: 32px; border-radius: 50%;
+    font-size: 21px; font-weight: 800;
+    color: var(--text-main); cursor: pointer; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  body.dark-mode .close-x { background: rgba(255,255,255,0.14); }
+
+  .bldg-room-group { margin-bottom: 14px; }
+  .bldg-room-title {
+    font-size: 13px; font-weight: 800; color: var(--text-blue);
+    margin-bottom: 8px; text-transform: uppercase;
+  }
+  .rooms-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 8px;
+  }
+  .room-chip {
+    padding: 8px 6px; border-radius: 8px; text-align: center;
+    font-size: 12px; font-weight: 800;
+  }
+  .room-chip.free { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .room-chip.taken { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  .receipt-paper {
+    background: #fff; color: #0f172a; padding: 18px; border-radius: 12px;
+    border: 2px dashed #0284c7; font-family: monospace, sans-serif;
+  }
+  .receipt-paper h4 { margin: 0 0 6px; text-align: center; font-size: 17px; }
+  .receipt-row {
+    display: flex; justify-content: space-between;
+    padding: 6px 0; border-bottom: 1px dotted #cbd5e1; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button type="button" class="pill-btn home-pill" id="btnHome">&larr; Nyumbani</button>
+  <h1 class="topbar-title">World Live � Kodi Manager</h1>
+  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <button type="button" class="pill-btn" id="btnUpgradePlan" style="background:#d97706; border:none;">&#11088; Boresha Kifurushi</button>
+    <button type="button" class="pill-btn owner-pill" id="btnOwnerKeyGen" title="Jopo la Mmiliki">&#128273; Mmiliki</button>
+    <button type="button" class="pill-btn" id="btnTheme">&#9728; Mwanga: Kawaida</button>
+    <button type="button" class="pill-btn danger" id="btnLogout" style="display:none;">Toka</button>
+  </div>
+</header>
+
+<section id="lockScreen" class="lock-wrap" style="display:none;">
+  <div class="lock-card">
+    <h2 style="margin:0 0 4px; font-size:19px; text-align:center; color:var(--text-blue);">Chagua Kifurushi</h2>
+
+    <div class="plan-grid">
+      <button type="button" class="plan-choice-card selected" data-plan="MONTHLY" data-price="TZS 5,000 kila mwezi">
+        <span class="plan-choice-price">TZS 5,000</span>
+        <span class="plan-choice-desc">Kila mwezi</span>
+      </button>
+      <button type="button" class="plan-choice-card" data-plan="LIFETIME" data-price="TZS 100,000 kifurushi cha kudumu">
+        <span class="plan-choice-price">TZS 100,000</span>
+        <span class="plan-choice-desc">Kifurushi cha kudumu</span>
+      </button>
+    </div>
+
+    <button type="button" class="btn-pay-methods" id="btnOpenPayMethods">
+      <span>&#128179; Njia ya malipo</span>
+      <span id="selectedNetTag" style="font-size:12px;">M-Pesa (0749722528) &#9656;</span>
+    </button>
+
+    <div class="device-id-box">
+      <div>
+        <div style="font-size:10.5px; font-weight:700; color:var(--text-muted);">DEVICE ID</div>
+        <div class="device-id-code" id="displayDeviceId">WL-0000-0000</div>
+      </div>
+      <button type="button" class="pill-btn" id="btnCopyDevId" style="background:#0284c7; border:none;">&#128203; Nakili ID</button>
+    </div>
+
+    <div class="field" style="margin-bottom:8px;">
+      <input type="text" id="clientPayRef" placeholder="Weka Namba ya Muamala (Ref)...">
+    </div>
+
+    <div class="methods-split">
+      <button type="button" class="pill-btn inperson-btn" id="btnOpenInPerson" style="justify-content:center; padding:10px; border-radius:10px;">
+        &#129309; Ana kwa ana
+      </button>
+      <button type="button" class="pill-btn wa-btn" id="btnSendWaRequest" style="justify-content:center; padding:10px; border-radius:10px;">
+        &#128172; WhatsApp
+      </button>
+    </div>
+
+    <form id="licenseForm" style="border-top:1px solid var(--border-col); padding-top:10px;">
+      <div class="field" style="margin-bottom:8px;">
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="inputActivationKey" placeholder="Ingiza Msimbo wa Idhini..." style="flex:1; text-transform:uppercase; font-family:monospace; font-weight:800;" required>
+          <button type="button" id="btnPasteKey" class="pill-btn" style="background:#0f766e; border:none; border-radius:10px; padding:0 14px;">&#128203; Paste</button>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit blue">Fungua Mfumo</button>
+      <div id="backToTrialWrap" style="display:none; text-align:center; margin-top:8px;">
+        <button type="button" id="btnBackToTrial" class="link-risiti">&larr; Rudi kwenye siku za bure</button>
+      </div>
+      <div class="auth-msg" id="licenseMsg"></div>
+    </form>
+  </div>
+</section>
+
+<div class="modal-backdrop" id="modalPayMethods" style="z-index:10080;">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-top">
+      <h3>&#128179; Njia ya malipo</h3>
+      <button type="button" class="close-x" data-close="modalPayMethods" title="Funga na rudi">&times;</button>
+    </div>
+    <p style="font-size:12px; color:var(--text-muted); margin:0 0 8px;">
+      Bofya mtandao kunakili namba (Zimesajiliwa NIDA kwa wasimamizi rasmi wa <strong>World Live</strong>):
+    </p>
+    <div class="net-grid">
+      <button type="button" class="net-pay-card selected" data-net="M-Pesa (0749722528)" data-num="0749722528">
+        <span class="net-title">M-Pesa (Vodacom)</span>
+        <span class="net-num">0749 722 528</span>
+      </button>
+      <button type="button" class="net-pay-card" data-net="Airtel Money (0695976691)" data-num="0695976691">
+        <span class="net-title">Airtel Money</span>
+        <span class="net-num">0695 976 691</span>
+      </button>
+      <button type="button" class="net-pay-card" data-net="HaloPesa (0618958291)" data-num="0618958291">
+        <span class="net-title">HaloPesa</span>
+        <span class="net-num">0618 958 291</span>
+      </button>
+      <button type="button" class="net-pay-card" data-net="Mixx by Yas (0775545019)" data-num="0775545019">
+        <span class="net-title">Mixx by Yas (Tigo)</span>
+        <span class="net-num">0775 545 019</span>
+      </button>
+    </div>
+    <div id="copyNetNotice" style="font-size:12px; font-weight:800; color:#15803d; margin-top:10px; text-align:center;"></div>
+    <button type="button" class="btn-submit blue" data-close="modalPayMethods" style="margin-top:12px;">Nimelipia / Endelea</button>
+  </div>
+</div>
+
+<section id="authScreen" class="auth-wrap" style="display:none;">
+  <div class="auth-card">
+    <div class="auth-head">
+      <h2>World Live � Kodi</h2>
+      <span class="pill-btn" id="badgeLicensedInfo" style="background:#15803d; border:none;">&#127873; Siku 15 Bure</span>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabReg">Sajili Akaunti</button>
+      <button type="button" class="auth-tab" id="tabLog">Ingia (Login)</button>
+    </div>
+
+    <form id="authForm">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="authUser" placeholder="Andika username..." required>
+      </div>
+      <div class="field">
+        <label>Password (Neno Siri)</label>
+        <input type="password" id="authPass" placeholder="Mfano: Juma@123 (lazima @,#,$ na 1,2,3)" required>
+      </div>
+      <div class="field" id="confirmPassWrap">
+        <label>Thibitisha Password (Neno Siri)</label>
+        <input type="password" id="authPass2" placeholder="Rudia kuandika password...">
+      </div>
+      <button type="submit" class="btn-submit" id="authSubmitBtn">Kamilisha Usajili</button>
+      <div class="auth-msg" id="authMsg"></div>
+    </form>
+
+    <div style="margin-top:12px; text-align:center;">
+      <button type="button" class="auth-tab" style="width:100%;" id="btnQuickDemo">Ingia Moja kwa Moja (Dashibodi)</button>
+    </div>
+  </div>
+</section>
+
+<main id="dashScreen" class="main-wrap" style="display:none;">
+  <div class="plan-status-bar" id="planStatusBar">
+    <span id="planStatusText">&#127873; Ofa ya Uzinduzi: Zimebaki siku 15 za bure</span>
+    <button type="button" class="pill-btn" id="btnBannerUpgrade" style="background:#0284c7; border:none; padding:4px 10px; font-size:11px;">Chagua Kifurushi</button>
+  </div>
+
+  <div class="action-row" id="topActionIcons">
+    <button type="button" class="act-btn jengo" id="btnAddJengo">+ Jengo</button>
+    <button type="button" class="act-btn mpangaji" id="btnAddMpangaji">+ Sajili Mpangaji</button>
+    <button type="button" class="act-btn malipo" id="btnAddMalipo">Rekodi Malipo</button>
+  </div>
+
+  <div class="expiry-alert-banner" id="expiryAlertBanner">
+    <span id="expiryAlertText">&#9888; Wapangaji wanaokaribia kuisha kodi: 0</span>
+    <span>Angalia &rarr;</span>
+  </div>
+
+  <div class="center-summary-card">
+    <div class="stats-3-grid">
+      <div class="stat-box" id="boxAllRooms">
+        <div class="stat-lbl">Jumla ya Vyumba</div>
+        <div class="stat-num" id="statTotalRooms">0</div>
+      </div>
+      <div class="stat-box" id="boxFreeRooms">
+        <div class="stat-lbl">Vilivyo Wazi</div>
+        <div class="stat-num" id="statFreeRooms">0</div>
+      </div>
+      <div class="stat-box" id="boxTakenRooms">
+        <div class="stat-lbl">Vilivyo Chukuliwa</div>
+        <div class="stat-num taken" id="statTakenRooms">0</div>
+      </div>
+    </div>
+    <div class="bldg-pills-col" id="bldgPillsContainer"></div>
+  </div>
+
+  <div class="trigger-bar" id="barOpenWapangaji">
+    <span>Wapangaji waliopo sasa</span>
+    <span class="count-badge" id="badgeCountWapangaji">0</span>
+    <span>&#9656;</span>
+  </div>
+
+  <div class="trigger-bar" id="barOpenMalipo">
+    <span>Malipo ya Hivi Karibuni</span>
+    <span class="count-badge" id="badgeCountMalipo">0</span>
+    <span>&#9656;</span>
+  </div>
+
+  <input type="file" id="restoreFileInput" accept=".json" style="display:none;">
+</main>
+
+<div class="sheet-backdrop" id="sheetWapangaji">
+  <div class="sheet-window">
+    <div class="sheet-header">
+      <h3 id="titleSheetWapangaji">Wapangaji waliopo sasa � Majengo Yote</h3>
+      <button type="button" class="close-x" id="closeSheetWapangaji">&times;</button>
+    </div>
+    <div class="sheet-subbar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <select id="selFilterWapangaji" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-col); background:var(--input-bg); color:var(--text-main); font-weight:700; font-size:12px;">
+          <option value="ALL">Majengo Yote</option>
+        </select>
+        <div class="rev-badge" id="revBadge1">Mapato ya Jumla: 0 TZS</div>
+      </div>
+      <div class="backup-btns">
+        <button type="button" class="bk-btn save" id="btnExport1">&#128190; Backup (Selected)</button>
+        <button type="button" class="bk-btn load" id="btnImport1">&#128194; Restore (Selected)</button>
+      </div>
+    </div>
+    <div class="sheet-content-area">
+      <div class="tick-hint">Weka tiki (&#10003;) kuchagua items � Rangi ya Njano = Kodi inakaribia kuisha (Siku &le; 7)</div>
+      <div class="table-scroll-box">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="chkAllMp"></th>
+              <th>#</th>
+              <th>Mpangaji</th>
+              <th>Chumba</th>
+              <th>Kiasi</th>
+              <th>Hali</th>
+              <th>Kitendo</th>
+              <th>Simu</th>
+              <th>Kodi Inaisha</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyWapangaji"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetMalipo">
+  <div class="sheet-window">
+    <div class="sheet-header">
+      <h3 id="titleSheetMalipo">Malipo ya Hivi Karibuni � Majengo Yote</h3>
+      <button type="button" class="close-x" id="closeSheetMalipo">&times;</button>
+    </div>
+    <div class="sheet-subbar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <select id="selFilterMalipo" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-col); background:var(--input-bg); color:var(--text-main); font-weight:700; font-size:12px;">
+          <option value="ALL">Majengo Yote</option>
+        </select>
+        <div class="rev-badge" id="revBadge2">Mapato ya Jumla: 0 TZS</div>
+      </div>
+      <div class="backup-btns">
+        <button type="button" class="bk-btn save" id="btnExport2">&#128190; Backup (Selected)</button>
+        <button type="button" class="bk-btn load" id="btnImport2">&#128194; Restore (Selected)</button>
+      </div>
+    </div>
+    <div class="sheet-content-area">
+      <div class="tick-hint">Weka tiki (&#10003;) kuchagua items</div>
+      <div class="table-scroll-box">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="chkAllPay"></th>
+              <th>#</th>
+              <th>Mpangaji</th>
+              <th>Kiasi</th>
+              <th>Miezi</th>
+              <th>Njia ya Malipo</th>
+              <th>Tarehe</th>
+              <th>Kodi Inaisha</th>
+              <th>Risiti</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMalipo"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalOwnerPanel" style="z-index:10100;">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-top">
+      <h3>&#128273; Jopo la Mmiliki</h3>
+      <button type="button" class="close-x" data-close="modalOwnerPanel">&times;</button>
+    </div>
+
+    <div class="auth-tabs" style="margin-bottom:12px;">
+      <button type="button" class="auth-tab" id="tabOwnerInPerson">&#129309; Ana kwa ana</button>
+      <button type="button" class="auth-tab active" id="tabOwnerRemote">&#128172; WhatsApp</button>
+    </div>
+
+    <form id="formOwnerInPerson" style="display:none;">
+      <div class="field">
+        <label>Namba Siri ya Mmiliki *</label>
+        <input type="password" id="inPersonMasterPass" placeholder="Andika namba siri..." required>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Kifurushi *</label>
+          <select id="inPersonPlanType" required>
+            <option value="MONTHLY">TZS 5,000 kila mwezi</option>
+            <option value="LIFETIME">TZS 100,000 kifurushi cha kudumu</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Njia ya malipo *</label>
+          <select id="inPersonPayMethod" required>
+            <option value="Cash">Cash</option>
+            <option value="M-Pesa (0749722528)">M-Pesa (0749722528)</option>
+            <option value="Airtel Money (0695976691)">Airtel Money (0695976691)</option>
+            <option value="HaloPesa (0618958291)">HaloPesa (0618958291)</option>
+            <option value="Mixx by Yas (0775545019)">Mixx by Yas (0775545019)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Jina la Mteja *</label>
+        <input type="text" id="inPersonClientName" placeholder="Andika jina la mteja..." required>
+      </div>
+      <button type="submit" class="btn-submit amber">&#9989; Fungua Kifaa Papo Hapo</button>
+    </form>
+
+    <form id="formOwnerGen">
+      <div class="field">
+        <label>Namba Siri ya Mmiliki *</label>
+        <input type="password" id="ownerMasterPass" placeholder="Andika namba siri..." required>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Device ID ya Mteja *</label>
+          <input type="text" id="targetDevId" placeholder="WL-XXXX-XXXX" style="text-transform:uppercase; font-family:monospace;" required>
+        </div>
+        <div class="field">
+          <label>Kifurushi *</label>
+          <select id="remotePlanType" required>
+            <option value="MONTHLY">TZS 5,000 kila mwezi</option>
+            <option value="LIFETIME">TZS 100,000 kifurushi cha kudumu</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Muamala (Ref) *</label>
+        <input type="text" id="remotePayConfirmRef" placeholder="Mfano: M-Pesa Ref XYZ123" required>
+      </div>
+      <button type="submit" class="btn-submit blue">Tengeneza Msimbo</button>
+
+      <div id="ownerGenResult" style="display:none; margin-top:12px; padding:12px; border-radius:10px; background:#dcfce7; color:#166534; text-align:center;">
+        <div style="font-size:11px; font-weight:700;" id="ownerGenPlanLabel">MSIMBO WA MTEJA:</div>
+        <div id="generatedKeyText" style="font-family:monospace; font-size:18px; font-weight:900; margin:4px 0 8px;"></div>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="pill-btn" id="btnCopyGenKey" style="background:#15803d; border:none;">&#128203; Nakili Msimbo</button>
+          <button type="button" class="pill-btn wa-btn" id="btnSendWaKeyToClient">&#128172; Tuma WhatsApp</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="auth-msg" id="ownerGenMsg"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalJengo">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3>+ Jengo (Lililosajiliwa / Jipya)</h3>
+      <button type="button" class="close-x" data-close="modalJengo">&times;</button>
+    </div>
+    <form id="formJengo">
+      <div class="field">
+        <label>Chagua Lililosajiliwa (Au Chagua Jipya)</label>
+        <select id="jengoExistingSelect"></select>
+      </div>
+      <div class="field" id="jengoNewNameWrap">
+        <label>Jina la Jengo *</label>
+        <input type="text" id="jengoJina" placeholder="Mfano: KIGOMA MOTEL" required>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Idadi ya Vyumba</label>
+          <input type="number" id="jengoIdadi" min="1" max="200" placeholder="Mfano: 15" required>
+        </div>
+        <div class="field">
+          <label>Eneo / Mtaa</label>
+          <input type="text" id="jengoEneo" placeholder="Mfano: Magomeni / Kigoma">
+        </div>
+      </div>
+      <button type="submit" class="btn-submit blue">Hifadhi Jengo</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalMpangaji">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3>+ Sajili Mpangaji</h3>
+      <button type="button" class="close-x" data-close="modalMpangaji">&times;</button>
+    </div>
+    <form id="formMpangaji">
+      <div class="grid-2">
+        <div class="field">
+          <label>Chagua Jengo *</label>
+          <select id="mpJengo" required></select>
+        </div>
+        <div class="field">
+          <label>Chumba Namba *</label>
+          <select id="mpChumba" required></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Jina Kamili *</label>
+        <input type="text" id="mpJina" placeholder="Andika jina kamili..." required>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Namba ya Simu *</label>
+          <input type="text" id="mpSimu" placeholder="07XXXXXXXX" required>
+        </div>
+        <div class="field">
+          <label>Anakotoka</label>
+          <input type="text" id="mpAnakotoka" placeholder="Mfano: Dodoma">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Kitambulisho</label>
+          <input type="text" id="mpKitambulisho" placeholder="NIDA / Kura / Leseni">
+        </div>
+        <div class="field">
+          <label>Mdhamini</label>
+          <input type="text" id="mpMdhamini" placeholder="Jina & Simu">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Kodi kwa Mwezi (TZS) *</label>
+          <input type="number" id="mpKodiMwezi" min="0" placeholder="Mfano: 100000" required>
+        </div>
+        <div class="field">
+          <label>Miezi *</label>
+          <input type="number" id="mpMiezi" min="1" value="1" required>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit">Sajili Mpangaji</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalMalipo">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3>Rekodi Malipo</h3>
+      <button type="button" class="close-x" data-close="modalMalipo">&times;</button>
+    </div>
+    <form id="formMalipo">
+      <div class="grid-2">
+        <div class="field">
+          <label>Jina la Mpangaji *</label>
+          <select id="payMpangajiSelect" required></select>
+          <input type="hidden" id="payMpangajiId">
+        </div>
+        <div class="field">
+          <label>Jengo</label>
+          <input type="text" id="payJengo" readonly placeholder="-">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Chumba Namba</label>
+          <input type="text" id="payAutoChumba" readonly placeholder="-">
+        </div>
+        <div class="field">
+          <label>Miezi</label>
+          <input type="number" id="payMiezi" readonly placeholder="0">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Kodi / Mwezi</label>
+          <input type="text" id="payAutoKodiMwezi" readonly placeholder="0 TZS">
+        </div>
+        <div class="field">
+          <label>Jumla ya Kiasi (TZS)</label>
+          <input type="number" id="payKiasi" readonly placeholder="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Thibitisha Njia ya Malipo *</label>
+        <select id="payNjia" required>
+          <option value="M-Pesa">M-Pesa</option>
+          <option value="Airtel Money">Airtel Money</option>
+          <option value="HaloPesa">HaloPesa</option>
+          <option value="Mixx by Yas (Tigo)">Mixx by Yas (Tigo)</option>
+          <option value="Fedha Taslimu (Cash)">Fedha Taslimu (Cash)</option>
+          <option value="Benki">Benki</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-submit blue">Thibitisha &amp; Hifadhi Malipo</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalRooms">
+  <div class="modal-box" style="max-width:620px;">
+    <div class="modal-top">
+      <h3 id="modalRoomsTitle">Jumla ya Vyumba</h3>
+      <button type="button" class="close-x" data-close="modalRooms">&times;</button>
+    </div>
+    <div id="modalRoomsBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalRisiti" style="z-index:10050;">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-top">
+      <h3>Risiti ya Malipo</h3>
+      <button type="button" class="close-x" data-close="modalRisiti">&times;</button>
+    </div>
+    <div id="risitiContent" class="receipt-paper"></div>
+    <div style="display:flex; gap:10px; margin-top:14px;">
+      <button type="button" class="btn-submit blue" id="btnPrintReceipt">Chapisha / PDF</button>
+      <button type="button" class="btn-submit" data-close="modalRisiti">Funga</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  try {
+    if (window.top !== window.self) {
+      window.top.location = window.self.location;
+    }
+  } catch (e) {
+    document.body.innerHTML = "<h2 style='color:white;text-align:center;margin-top:40px;'>Ulinzi wa Usalama: Mfumo hauwezi kufunguliwa ndani ya tovuti ya nje.</h2>";
+    return;
+  }
+
+  function sanitizeText(val) {
+    if (val === null || val === undefined) return "";
+    var s = String(val);
+    s = s.replace(/<[^>]*>/g, "")
+         .replace(/(javascript|vbscript|data)\s*:/gi, "")
+         .replace(/https?:\/\/[^\s]+/gi, "[LINK IMEZUIWA]")
+         .replace(/www\.[^\s]+/gi, "[LINK IMEZUIWA]")
+         .replace(/on\w+\s*=/gi, "");
+    return s.trim();
+  }
+
+  function containsMaliciousPayload(obj) {
+    var str = JSON.stringify(obj || "");
+    return /<\s*script|javascript\s*:|onerror\s*=|onload\s*=|eval\s*\(|document\.cookie|localStorage/i.test(str);
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    var OWNER_MASTER_SECRET = "WORLDLIVE2026";
+    var OWNER_WHATSAPP_NUMBER = "255749722528";
+    var FREE_TRIAL_DAYS = 15;
+
+    var LICENSE_STORE_KEY = "world_live_subscription_v5";
+    var TRIAL_START_KEY = "world_live_trial_start_v5";
+    var STORAGE_KEY = "world_live_kodi_offline_v6";
+    var USER_KEY = "world_live_kodi_user_v6";
+    var THEME_KEY = "world_live_kodi_theme_v6";
+    var authMode = "register";
+    var currentSheetFilter = "ALL";
+    var selectedClientPlan = "MONTHLY";
+    var selectedClientPlanLabel = "TZS 5,000 kila mwezi";
+    var selectedClientNetwork = "M-Pesa (0749722528)";
+
+    document.addEventListener("contextmenu", function(e) {
+      if (e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") e.preventDefault();
+    });
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "F12" || (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J" || e.key === "C")) || (e.ctrlKey && (e.key === "u" || e.key === "U" || e.key === "s" || e.key === "S"))) {
+        e.preventDefault();
+      }
+    });
+
+    (function setupOfflinePWA() {
+      try {
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function(regs) {
+            regs.forEach(function(r) { r.unregister(); });
+          }).catch(function(){});
+        }
+        if (window.caches && caches.keys) {
+          caches.keys().then(function(names) {
+            names.forEach(function(n) { caches.delete(n); });
+          }).catch(function(){});
+        }
+      } catch (err) {}
+    })();
+
+    function getDeviceFingerprint() {
+      var raw = [
+        navigator.userAgent || "",
+        navigator.language || "",
+        navigator.platform || "",
+        screen.width + "x" + screen.height,
+        screen.colorDepth || "",
+        new Date().getTimezoneOffset(),
+        navigator.hardwareConcurrency || "4",
+        navigator.deviceMemory || "4"
+      ].join("|");
+
+      var h1 = 0x811c9dc5;
+      var h2 = 0x1b873593;
+      for (var i = 0; i < raw.length; i++) {
+        var c = raw.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (c + i);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      var partA = (h1 >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
+      var partB = (h2 >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
+      return "WL-" + partA + "-" + partB;
+    }
+
+    function getCurrentYearMonthTag() {
+      var now = new Date();
+      var y = now.getFullYear();
+      var m = now.getMonth() + 1;
+      return y + "-" + (m < 10 ? "0" + m : m);
+    }
+
+    function computePlanKey(deviceId, planType) {
+      var cleanId = sanitizeText(deviceId).toUpperCase();
+      var salt = planType === "LIFETIME"
+        ? "LIFETIME_FOREVER_100K"
+        : ("MONTHLY_30D_5K_" + getCurrentYearMonthTag());
+      var combo = OWNER_MASTER_SECRET + "::" + cleanId + "::" + salt;
+      var a = 5381;
+      var b = 52711;
+      for (var i = 0; i < combo.length; i++) {
+        var ch = combo.charCodeAt(i);
+        a = ((a << 5) + a) ^ ch;
+        b = ((b << 5) + b) + (ch * (i + 1));
+      }
+      var k1 = (a >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
+      var k2 = (b >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
+      var prefix = planType === "LIFETIME" ? "PERM-" : "MWEZ-";
+      return prefix + k1 + "-" + k2;
+    }
+
+    var CURRENT_DEVICE_ID = getDeviceFingerprint();
+    var EXPECTED_MONTHLY_KEY = computePlanKey(CURRENT_DEVICE_ID, "MONTHLY");
+    var EXPECTED_LIFETIME_KEY = computePlanKey(CURRENT_DEVICE_ID, "LIFETIME");
+
+    function getTrialStatus() {
+      var startIso = localStorage.getItem(TRIAL_START_KEY);
+      if (!startIso) {
+        startIso = new Date().toISOString();
+        localStorage.setItem(TRIAL_START_KEY, startIso);
+      }
+      var startMs = new Date(startIso).getTime();
+      if (isNaN(startMs)) {
+        startMs = Date.now();
+        localStorage.setItem(TRIAL_START_KEY, new Date(startMs).toISOString());
+      }
+      var elapsedDays = Math.floor((Date.now() - startMs) / (1000 * 60 * 60 * 24));
+      var remaining = Math.max(0, FREE_TRIAL_DAYS - elapsedDays);
+      return {
+        active: remaining > 0,
+        daysLeft: remaining
+      };
+    }
+
+    function getAccessStatus() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(LICENSE_STORE_KEY) || "null");
+        if (saved && saved.deviceId === CURRENT_DEVICE_ID) {
+          if (saved.planType === "LIFETIME" && saved.key === EXPECTED_LIFETIME_KEY) {
+            return { allowed: true, mode: "LIFETIME", label: "Kifurushi cha kudumu" };
+          }
+          if (saved.planType === "MONTHLY" && saved.expiresAt) {
+            var expMs = new Date(saved.expiresAt).getTime();
+            var daysLeft = Math.ceil((expMs - Date.now()) / (1000 * 60 * 60 * 24));
+            if (daysLeft > 0) {
+              return { allowed: true, mode: "MONTHLY", daysLeft: daysLeft, label: "Kila mwezi (Siku " + daysLeft + ")" };
+            }
+          }
+        }
+      } catch (e) {}
+
+      var trial = getTrialStatus();
+      if (trial.active) {
+        return { allowed: true, mode: "TRIAL", daysLeft: trial.daysLeft, label: "Jaribio la Bure (Siku " + trial.daysLeft + ")" };
+      }
+      return { allowed: false, mode: "EXPIRED", daysLeft: 0, label: "Muda wa Bure Umeisha" };
+    }
+
+    function copyTextFallback(text) {
+      window._lastCopiedKey = text;
+      try { sessionStorage.setItem("wl_clip_key", text); } catch(e) {}
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch(e) {}
+      document.body.removeChild(ta);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function(){});
+      }
+    }
+
+    document.querySelectorAll(".plan-choice-card").forEach(function(card) {
+      card.addEventListener("click", function() {
+        document.querySelectorAll(".plan-choice-card").forEach(function(c) { c.classList.remove("selected"); });
+        this.classList.add("selected");
+        selectedClientPlan = this.getAttribute("data-plan");
+        selectedClientPlanLabel = this.getAttribute("data-price");
+      });
+    });
+
+    document.getElementById("btnOpenPayMethods").addEventListener("click", function() {
+      document.getElementById("modalPayMethods").classList.add("open");
+      alignAtTopButtons();
+    });
+
+    document.querySelectorAll(".net-pay-card").forEach(function(card) {
+      card.addEventListener("click", function() {
+        document.querySelectorAll(".net-pay-card").forEach(function(c) { c.classList.remove("selected"); });
+        this.classList.add("selected");
+        var netName = this.getAttribute("data-net");
+        var num = this.getAttribute("data-num");
+        selectedClientNetwork = netName;
+        copyTextFallback(num);
+        document.getElementById("selectedNetTag").innerHTML = sanitizeText(netName) + " &#9656;";
+        document.getElementById("copyNetNotice").textContent = "Imenakiliwa: " + num + " (" + netName + ")";
+      });
+    });
+
+    document.getElementById("displayDeviceId").textContent = CURRENT_DEVICE_ID;
+    document.getElementById("btnCopyDevId").addEventListener("click", function() {
+      copyTextFallback(CURRENT_DEVICE_ID);
+      this.textContent = "Imenakiliwa!";
+      var self = this;
+      setTimeout(function() { self.innerHTML = "&#128203; Nakili ID"; }, 1800);
+    });
+
+    document.getElementById("btnSendWaRequest").addEventListener("click", function() {
+      var payRef = sanitizeText(document.getElementById("clientPayRef").value);
+      if (!payRef) {
+        alert("Weka Namba ya Muamala (Ref) kwanza!");
+        document.getElementById("clientPayRef").focus();
+        return;
+      }
+      var msg = "Habari World Live,%0A%0A*Kifurushi:* " + encodeURIComponent(selectedClientPlanLabel) + "%0A*Device ID:* " + encodeURIComponent(CURRENT_DEVICE_ID) + "%0A*Mtandao:* " + encodeURIComponent(selectedClientNetwork) + "%0A*Muamala (Ref):* " + encodeURIComponent(payRef);
+      var waUrl = "https://wa.me/" + OWNER_WHATSAPP_NUMBER + "?text=" + msg;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    });
+
+    function switchOwnerTab(tab) {
+      var isRemote = (tab === "remote");
+      document.getElementById("tabOwnerInPerson").classList.toggle("active", !isRemote);
+      document.getElementById("tabOwnerRemote").classList.toggle("active", isRemote);
+      document.getElementById("formOwnerInPerson").style.display = isRemote ? "none" : "block";
+      document.getElementById("formOwnerGen").style.display = isRemote ? "block" : "none";
+      document.getElementById("ownerGenMsg").textContent = "";
+    }
+    document.getElementById("tabOwnerInPerson").addEventListener("click", function() { switchOwnerTab("inperson"); });
+    document.getElementById("tabOwnerRemote").addEventListener("click", function() { switchOwnerTab("remote"); });
+
+    document.getElementById("btnOpenInPerson").addEventListener("click", function() {
+      document.getElementById("modalOwnerPanel").classList.add("open");
+      alignAtTopButtons();
+      switchOwnerTab("inperson");
+    });
+
+    document.getElementById("btnOwnerKeyGen").addEventListener("click", function() {
+      document.getElementById("ownerGenResult").style.display = "none";
+      document.getElementById("ownerGenMsg").textContent = "";
+      document.getElementById("targetDevId").value = "";
+      openFormModal("modalOwnerPanel");
+      switchOwnerTab("remote");
+    });
+
+    function showUpgradeScreen() {
+      closeAllOverlays();
+      var st = getAccessStatus();
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("dashScreen").style.display = "none";
+      document.getElementById("lockScreen").style.display = "flex";
+      document.getElementById("backToTrialWrap").style.display = st.allowed ? "block" : "none";
+    }
+
+    document.getElementById("btnUpgradePlan").addEventListener("click", showUpgradeScreen);
+    document.getElementById("btnBannerUpgrade").addEventListener("click", showUpgradeScreen);
+    document.getElementById("btnBackToTrial").addEventListener("click", function() {
+      if (getAccessStatus().allowed) {
+        document.getElementById("lockScreen").style.display = "none";
+        bootApp();
+      }
+    });
+
+    document.getElementById("btnPasteKey").addEventListener("click", async function() {
+      var inp = document.getElementById("inputActivationKey");
+      inp.focus();
+      var pasted = "";
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try { pasted = await navigator.clipboard.readText(); } catch (err) {}
+      }
+      if (!pasted) {
+        pasted = window._lastCopiedKey || sessionStorage.getItem("wl_clip_key") || "";
+      }
+      if (pasted) {
+        inp.value = sanitizeText(pasted).toUpperCase();
+      } else {
+        inp.placeholder = "Bonyeza Ctrl+V au andika msimbo...";
+      }
+    });
+
+    document.getElementById("licenseForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var entered = sanitizeText(document.getElementById("inputActivationKey").value).toUpperCase();
+      var payRef = sanitizeText(document.getElementById("clientPayRef").value) || "WhatsApp";
+      var msg = document.getElementById("licenseMsg");
+
+      if (entered === EXPECTED_LIFETIME_KEY) {
+        localStorage.setItem(LICENSE_STORE_KEY, JSON.stringify({
+          deviceId: CURRENT_DEVICE_ID,
+          planType: "LIFETIME",
+          key: entered,
+          method: "WhatsApp (" + selectedClientNetwork + ")",
+          paymentRef: payRef,
+          activatedAt: new Date().toISOString()
+        }));
+        msg.textContent = "";
+        document.getElementById("lockScreen").style.display = "none";
+        bootApp();
+      } else if (entered === EXPECTED_MONTHLY_KEY) {
+        var exp30 = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        localStorage.setItem(LICENSE_STORE_KEY, JSON.stringify({
+          deviceId: CURRENT_DEVICE_ID,
+          planType: "MONTHLY",
+          key: entered,
+          expiresAt: exp30,
+          method: "WhatsApp (" + selectedClientNetwork + ")",
+          paymentRef: payRef,
+          activatedAt: new Date().toISOString()
+        }));
+        msg.textContent = "";
+        document.getElementById("lockScreen").style.display = "none";
+        bootApp();
+      } else {
+        msg.textContent = "Msimbo si sahihi kwa kifaa hiki (" + CURRENT_DEVICE_ID + ").";
+      }
+    });
+
+    document.getElementById("formOwnerGen").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var secret = sanitizeText(document.getElementById("ownerMasterPass").value).toUpperCase();
+      var targetId = sanitizeText(document.getElementById("targetDevId").value).toUpperCase();
+      var planType = document.getElementById("remotePlanType").value;
+      var payRef = sanitizeText(document.getElementById("remotePayConfirmRef").value);
+      var msgEl = document.getElementById("ownerGenMsg");
+      var resBox = document.getElementById("ownerGenResult");
+
+      if (secret !== OWNER_MASTER_SECRET) {
+        resBox.style.display = "none";
+        msgEl.textContent = "Namba Siri ya Mmiliki si sahihi!";
+        return;
+      }
+      if (!targetId || !payRef) {
+        msgEl.textContent = "Jaza Device ID na Muamala.";
+        return;
+      }
+      msgEl.textContent = "";
+      var newKey = computePlanKey(targetId, planType);
+      document.getElementById("ownerGenPlanLabel").textContent =
+        planType === "LIFETIME"
+          ? "TZS 100,000 KIFURUSHI CHA KUDUMU:"
+          : "TZS 5,000 KILA MWEZI:";
+      document.getElementById("generatedKeyText").textContent = newKey;
+      resBox.style.display = "block";
+    });
+
+    document.getElementById("btnCopyGenKey").addEventListener("click", function() {
+      var txt = document.getElementById("generatedKeyText").textContent.trim();
+      copyTextFallback(txt);
+      this.textContent = "Imenakiliwa!";
+      var self = this;
+      setTimeout(function() { self.innerHTML = "&#128203; Nakili Msimbo"; }, 1800);
+    });
+
+    document.getElementById("btnSendWaKeyToClient").addEventListener("click", function() {
+      var targetId = sanitizeText(document.getElementById("targetDevId").value).toUpperCase();
+      var planType = document.getElementById("remotePlanType").value;
+      var planName = planType === "LIFETIME" ? "TZS 100,000 kifurushi cha kudumu" : "TZS 5,000 kila mwezi";
+      var genKey = document.getElementById("generatedKeyText").textContent.trim();
+      var waText = "*World Live � Kodi Manager*%0A%0A*Kifurushi:* " + encodeURIComponent(planName) + "%0A*Device ID:* " + encodeURIComponent(targetId) + "%0A*Msimbo wa Idhini:* " + encodeURIComponent(genKey);
+      window.open("https://wa.me/?text=" + waText, "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("formOwnerInPerson").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var secret = sanitizeText(document.getElementById("inPersonMasterPass").value).toUpperCase();
+      var planType = document.getElementById("inPersonPlanType").value;
+      var method = sanitizeText(document.getElementById("inPersonPayMethod").value);
+      var clientName = sanitizeText(document.getElementById("inPersonClientName").value);
+      var msgEl = document.getElementById("ownerGenMsg");
+
+      if (secret !== OWNER_MASTER_SECRET) {
+        msgEl.textContent = "Namba Siri ya Mmiliki si sahihi!";
+        return;
+      }
+      if (!clientName) {
+        msgEl.textContent = "Weka jina la mteja.";
+        return;
+      }
+      msgEl.textContent = "";
+      if (planType === "LIFETIME") {
+        localStorage.setItem(LICENSE_STORE_KEY, JSON.stringify({
+          deviceId: CURRENT_DEVICE_ID,
+          planType: "LIFETIME",
+          key: EXPECTED_LIFETIME_KEY,
+          method: "Ana kwa ana (" + method + ")",
+          clientName: clientName,
+          activatedAt: new Date().toISOString()
+        }));
+      } else {
+        var exp30 = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        localStorage.setItem(LICENSE_STORE_KEY, JSON.stringify({
+          deviceId: CURRENT_DEVICE_ID,
+          planType: "MONTHLY",
+          key: EXPECTED_MONTHLY_KEY,
+          expiresAt: exp30,
+          method: "Ana kwa ana (" + method + ")",
+          clientName: clientName,
+          activatedAt: new Date().toISOString()
+        }));
+      }
+      this.reset();
+      document.getElementById("modalOwnerPanel").classList.remove("open");
+      document.getElementById("lockScreen").style.display = "none";
+      bootApp();
+    });
+
+    function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+    function fmtMoney(n) { return Number(n || 0).toLocaleString("en-US"); }
+    function addMonthsStr(dateStr, months) {
+      var d = dateStr ? new Date(dateStr) : new Date();
+      if (isNaN(d.getTime())) d = new Date();
+      d.setMonth(d.getMonth() + Number(months || 0));
+      return d.toISOString().slice(0, 10);
+    }
+    function getDaysRemaining(expDateStr) {
+      if (!expDateStr) return 999;
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var exp = new Date(expDateStr);
+      exp.setHours(0, 0, 0, 0);
+      return Math.round((exp - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getDefaultData() {
+      return {
+        majengo: [
+          { id: 1, jina: "MAGOMENI HOSTEL", eneo: "Magomeni", idadi: 30 },
+          { id: 2, jina: "KIGOMA MOTEL", eneo: "Kigoma", idadi: 15 }
+        ],
+        wapangaji: [],
+        malipo: []
+      };
+    }
+
+    function loadDB() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.majengo) && !containsMaliciousPayload(parsed)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      var def = getDefaultData();
+      saveDB(def);
+      return def;
+    }
+
+    function saveDB(db) {
+      if (containsMaliciousPayload(db)) {
+        alert("Tahadhari ya Usalama: Taarifa zenye linki au kodi hatarishi zimezuiwa!");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    document.getElementById("btnTheme").addEventListener("click", function() {
+      var isDark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      this.innerHTML = isDark ? "&#9790; Mwanga: Usiku" : "&#9728; Mwanga: Kawaida";
+    });
+
+    if (localStorage.getItem(THEME_KEY) === "dark") {
+      document.body.classList.add("dark-mode");
+      document.getElementById("btnTheme").innerHTML = "&#9790; Mwanga: Usiku";
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabReg").classList.toggle("active", mode === "register");
+      document.getElementById("tabLog").classList.toggle("active", mode === "login");
+      document.getElementById("confirmPassWrap").style.display = (mode === "register") ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = (mode === "register") ? "Kamilisha Usajili" : "Ingia Kwenye Mfumo";
+      document.getElementById("authMsg").textContent = "";
+    }
+    document.getElementById("tabReg").addEventListener("click", function() { switchAuthMode("register"); });
+    document.getElementById("tabLog").addEventListener("click", function() { switchAuthMode("login"); });
+
+    document.getElementById("authForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      if (!getAccessStatus().allowed) { showUpgradeScreen(); return; }
+      var u = sanitizeText(document.getElementById("authUser").value);
+      var p = document.getElementById("authPass").value;
+      var p2 = document.getElementById("authPass2").value;
+      var msg = document.getElementById("authMsg");
+
+      if (!u || !p) { msg.textContent = "Tafadhali jaza Username na Password."; return; }
+
+      if (authMode === "register") {
+        if (!/[@#$%^&*!?._\-]/.test(p) || !/\d/.test(p)) {
+          msg.textContent = "Password lazima iwe na herufi maalum (@,#,$) na namba (1,2,3).";
+          return;
+        }
+        if (p !== p2) {
+          msg.textContent = "Password hazifanani. Rudia tena.";
+          return;
+        }
+        localStorage.setItem(USER_KEY, JSON.stringify({ username: u, password: p }));
+        enterDashboard();
+      } else {
+        var saved = null;
+        try { saved = JSON.parse(localStorage.getItem(USER_KEY) || "null"); } catch (err) {}
+        if (saved && saved.username.toLowerCase() === u.toLowerCase() && saved.password === p) {
+          enterDashboard();
+        } else if (!saved) {
+          localStorage.setItem(USER_KEY, JSON.stringify({ username: u, password: p }));
+          enterDashboard();
+        } else {
+          msg.textContent = "Username au Password si sahihi.";
+        }
+      }
+    });
+
+    document.getElementById("btnQuickDemo").addEventListener("click", function() {
+      if (!getAccessStatus().allowed) { showUpgradeScreen(); return; }
+      if (!localStorage.getItem(USER_KEY)) {
+        localStorage.setItem(USER_KEY, JSON.stringify({ username: "admin", password: "Admin@123" }));
+      }
+      enterDashboard();
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", function() {
+      closeAllOverlays();
+      document.getElementById("dashScreen").style.display = "none";
+      document.getElementById("authScreen").style.display = "flex";
+      document.getElementById("btnLogout").style.display = "none";
+    });
+
+    function enterDashboard() {
+      var st = getAccessStatus();
+      if (!st.allowed) { showUpgradeScreen(); return; }
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("dashScreen").style.display = "block";
+      document.getElementById("btnLogout").style.display = "inline-flex";
+      updatePlanBanner(st);
+      renderDashboard();
+    }
+
+    function updatePlanBanner(st) {
+      var bar = document.getElementById("planStatusBar");
+      var txt = document.getElementById("planStatusText");
+      var btn = document.getElementById("btnBannerUpgrade");
+      bar.style.display = "flex";
+      bar.classList.remove("warn", "lifetime");
+
+      if (st.mode === "LIFETIME") {
+        bar.classList.add("lifetime");
+        txt.innerHTML = "&#9989; Kifurushi cha kudumu";
+        btn.style.display = "none";
+        document.getElementById("btnUpgradePlan").style.display = "none";
+      } else if (st.mode === "MONTHLY") {
+        if (st.daysLeft <= 5) bar.classList.add("warn");
+        txt.innerHTML = "&#128197; Kila mwezi: Zimebaki siku " + st.daysLeft;
+        btn.style.display = "inline-flex";
+        btn.textContent = "Chagua Kifurushi";
+      } else {
+        if (st.daysLeft <= 4) bar.classList.add("warn");
+        txt.innerHTML = "&#127873; Siku " + st.daysLeft + " za bure zimebaki";
+        btn.style.display = "inline-flex";
+        btn.textContent = "Chagua Kifurushi";
+      }
+    }
+
+    function alignAtTopButtons() {
+      var btnJengo = document.getElementById("btnAddJengo") || document.getElementById("topActionIcons");
+      if (!btnJengo) return;
+      var rect = btnJengo.getBoundingClientRect();
+      var topOffset = rect.top > 20 ? Math.round(rect.top) : 64;
+      document.querySelectorAll(".sheet-backdrop").forEach(function(el) {
+        el.style.top = topOffset + "px";
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(function(el) {
+        el.style.paddingTop = topOffset + "px";
+      });
+    }
+    window.addEventListener("resize", alignAtTopButtons);
+
+    function closeAllOverlays() {
+      document.querySelectorAll(".sheet-backdrop, .modal-backdrop").forEach(function(el) {
+        el.classList.remove("open");
+      });
+    }
+
+    function openSectionSheet(type, bldgFilter) {
+      closeAllOverlays();
+      currentSheetFilter = bldgFilter || "ALL";
+      renderSheetData(type);
+      if (type === "wapangaji") {
+        document.getElementById("sheetWapangaji").classList.add("open");
+      } else {
+        document.getElementById("sheetMalipo").classList.add("open");
+      }
+      alignAtTopButtons();
+    }
+
+    document.getElementById("expiryAlertBanner").addEventListener("click", function() {
+      openSectionSheet("wapangaji", "ALL");
+    });
+    document.getElementById("barOpenWapangaji").addEventListener("click", function() {
+      openSectionSheet("wapangaji", "ALL");
+    });
+    document.getElementById("barOpenMalipo").addEventListener("click", function() {
+      openSectionSheet("malipo", "ALL");
+    });
+
+    document.getElementById("closeSheetWapangaji").addEventListener("click", function() {
+      document.getElementById("sheetWapangaji").classList.remove("open");
+    });
+    document.getElementById("closeSheetMalipo").addEventListener("click", function() {
+      document.getElementById("sheetMalipo").classList.remove("open");
+    });
+
+    document.getElementById("sheetWapangaji").addEventListener("click", function(e) {
+      if (e.target === this) this.classList.remove("open");
+    });
+    document.getElementById("sheetMalipo").addEventListener("click", function(e) {
+      if (e.target === this) this.classList.remove("open");
+    });
+
+    document.getElementById("selFilterWapangaji").addEventListener("change", function() {
+      currentSheetFilter = this.value;
+      renderSheetData("wapangaji");
+    });
+    document.getElementById("selFilterMalipo").addEventListener("change", function() {
+      currentSheetFilter = this.value;
+      renderSheetData("malipo");
+    });
+
+    document.getElementById("btnHome").addEventListener("click", function() {
+      if (!getAccessStatus().allowed) { showUpgradeScreen(); return; }
+      closeAllOverlays();
+      currentSheetFilter = "ALL";
+      renderDashboard();
+    });
+
+    function openFormModal(id) {
+      closeAllOverlays();
+      document.getElementById(id).classList.add("open");
+      alignAtTopButtons();
+    }
+
+    document.querySelectorAll("[data-close]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var targetId = this.getAttribute("data-close");
+        document.getElementById(targetId).classList.remove("open");
+      });
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(function(bg) {
+      bg.addEventListener("click", function(e) {
+        if (e.target === this) this.classList.remove("open");
+      });
+    });
+
+    function handleJengoSelectChange() {
+      var db = loadDB();
+      var selVal = document.getElementById("jengoExistingSelect").value;
+      var jNameInput = document.getElementById("jengoJina");
+      var jIdadiInput = document.getElementById("jengoIdadi");
+      var jEneoInput = document.getElementById("jengoEneo");
+
+      if (selVal === "NEW") {
+        jNameInput.value = "";
+        jNameInput.readOnly = false;
+        jIdadiInput.value = "";
+        jEneoInput.value = "";
+      } else {
+        var found = db.majengo.find(function(x) { return String(x.id) === selVal; });
+        if (found) {
+          jNameInput.value = found.jina;
+          jNameInput.readOnly = true;
+          jIdadiInput.value = found.idadi;
+          jEneoInput.value = found.eneo || "-";
+        }
+      }
+    }
+
+    document.getElementById("jengoExistingSelect").addEventListener("change", handleJengoSelectChange);
+
+    document.getElementById("btnAddJengo").addEventListener("click", function() {
+      var db = loadDB();
+      var sel = document.getElementById("jengoExistingSelect");
+      sel.innerHTML = '<option value="NEW">+ Sajili Jengo Jipya Kabisa</option>';
+      db.majengo.forEach(function(j) {
+        var opt = document.createElement("option");
+        opt.value = String(j.id);
+        opt.textContent = j.jina + " (" + j.idadi + " vyumba � " + (j.eneo || "-") + ")";
+        sel.appendChild(opt);
+      });
+      if (db.majengo.length > 0) {
+        sel.value = String(db.majengo[0].id);
+      } else {
+        sel.value = "NEW";
+      }
+      handleJengoSelectChange();
+      openFormModal("modalJengo");
+    });
+
+    function populateFreeRoomsSelect() {
+      var db = loadDB();
+      var jName = document.getElementById("mpJengo").value;
+      var jObj = db.majengo.find(function(x) { return x.jina === jName; });
+      var sel = document.getElementById("mpChumba");
+      sel.innerHTML = "";
+      if (!jObj) return;
+      var takenSet = {};
+      db.wapangaji.forEach(function(m) {
+        if (m.jengo === jName) takenSet[m.chumba] = true;
+      });
+      for (var i = 1; i <= jObj.idadi; i++) {
+        var num = pad2(i);
+        if (!takenSet[num]) {
+          var opt = document.createElement("option");
+          opt.value = num;
+          opt.textContent = "Chumba " + num;
+          sel.appendChild(opt);
+        }
+      }
+      if (!sel.options.length) {
+        var optNone = document.createElement("option");
+        optNone.value = "";
+        optNone.textContent = "Hakuna chumba kilicho wazi";
+        sel.appendChild(optNone);
+      }
+    }
+
+    document.getElementById("mpJengo").addEventListener("change", populateFreeRoomsSelect);
+
+    document.getElementById("btnAddMpangaji").addEventListener("click", function() {
+      var db = loadDB();
+      var sel = document.getElementById("mpJengo");
+      sel.innerHTML = "";
+      if (!db.majengo.length) {
+        alert("Tafadhali sajili jengo kwanza kupitia kitufe cha (+ Jengo).");
+        return;
+      }
+      db.majengo.forEach(function(j) {
+        var opt = document.createElement("option");
+        opt.value = j.jina;
+        opt.textContent = j.jina + " (" + j.idadi + " vyumba)";
+        sel.appendChild(opt);
+      });
+      document.getElementById("mpMiezi").value = 1;
+      populateFreeRoomsSelect();
+      openFormModal("modalMpangaji");
+    });
+
+    function updatePaymentAutoFields() {
+      var db = loadDB();
+      var sel = document.getElementById("payMpangajiSelect");
+      var tenantId = Number(sel.value || 0);
+      document.getElementById("payMpangajiId").value = tenantId ? String(tenantId) : "";
+      var tenant = db.wapangaji.find(function(m) { return m.id === tenantId; });
+
+      if (!tenant) {
+        document.getElementById("payJengo").value = "-";
+        document.getElementById("payAutoChumba").value = "-";
+        document.getElementById("payMiezi").value = 0;
+        document.getElementById("payAutoKodiMwezi").value = "0 TZS";
+        document.getElementById("payKiasi").value = 0;
+        return;
+      }
+
+      var miezi = Number(tenant.mieziMkataba || 1);
+      document.getElementById("payJengo").value = tenant.jengo;
+      document.getElementById("payAutoChumba").value = "Chumba " + tenant.chumba;
+      document.getElementById("payMiezi").value = miezi;
+      document.getElementById("payAutoKodiMwezi").value = fmtMoney(tenant.kodiMwezi) + " TZS";
+      document.getElementById("payKiasi").value = Number(tenant.kodiMwezi || 0) * miezi;
+    }
+
+    document.getElementById("payMpangajiSelect").addEventListener("change", updatePaymentAutoFields);
+
+    document.getElementById("btnAddMalipo").addEventListener("click", function() {
+      var db = loadDB();
+      if (!db.wapangaji.length) {
+        alert("Tafadhali sajili mpangaji kwanza kupitia (+ Sajili Mpangaji).");
+        return;
+      }
+      var sel = document.getElementById("payMpangajiSelect");
+      sel.innerHTML = "";
+      var sorted = db.wapangaji.slice().reverse();
+      sorted.forEach(function(m) {
+        var opt = document.createElement("option");
+        opt.value = String(m.id);
+        opt.textContent = m.jina + " � " + m.jengo + " (Chumba " + m.chumba + ")";
+        sel.appendChild(opt);
+      });
+      sel.value = String(sorted[0].id);
+      updatePaymentAutoFields();
+      openFormModal("modalMalipo");
+    });
+
+    document.getElementById("formJengo").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var db = loadDB();
+      var selVal = document.getElementById("jengoExistingSelect").value;
+      var jina = sanitizeText(document.getElementById("jengoJina").value).toUpperCase();
+      var idadi = Number(document.getElementById("jengoIdadi").value || 1);
+      var eneo = sanitizeText(document.getElementById("jengoEneo").value) || "-";
+      if (!jina) return;
+
+      if (selVal !== "NEW") {
+        var existing = db.majengo.find(function(x) { return String(x.id) === selVal; });
+        if (existing) {
+          existing.idadi = idadi;
+          existing.eneo = eneo;
+        }
+      } else {
+        db.majengo.push({ id: Date.now(), jina: jina, eneo: eneo, idadi: idadi });
+      }
+      saveDB(db);
+      this.reset();
+      document.getElementById("modalJengo").classList.remove("open");
+      renderDashboard();
+    });
+
+    document.getElementById("formMpangaji").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var db = loadDB();
+      var jengo = sanitizeText(document.getElementById("mpJengo").value);
+      var chumba = sanitizeText(document.getElementById("mpChumba").value);
+      if (!jengo || !chumba) { alert("Tafadhali chagua jengo na chumba kilicho wazi."); return; }
+
+      var kodiMwezi = Number(document.getElementById("mpKodiMwezi").value || 0);
+      var miezi = Number(document.getElementById("mpMiezi").value || 1);
+      var tareheKuingia = new Date().toISOString().slice(0, 10);
+      var expDate = addMonthsStr(tareheKuingia, miezi);
+      var jina = sanitizeText(document.getElementById("mpJina").value).toUpperCase();
+
+      db.wapangaji.push({
+        id: Date.now(),
+        jina: jina,
+        simu: sanitizeText(document.getElementById("mpSimu").value),
+        anakotoka: sanitizeText(document.getElementById("mpAnakotoka").value) || "-",
+        kitambulisho: sanitizeText(document.getElementById("mpKitambulisho").value) || "-",
+        mdhamini: sanitizeText(document.getElementById("mpMdhamini").value) || "-",
+        jengo: jengo,
+        chumba: chumba,
+        kodiMwezi: kodiMwezi,
+        mieziMkataba: miezi,
+        miezi: 0,
+        kiasiKilicholipwa: 0,
+        hali: "Hajalipa",
+        tareheKuingia: tareheKuingia,
+        kodiInaisha: expDate
+      });
+
+      saveDB(db);
+      this.reset();
+      document.getElementById("modalMpangaji").classList.remove("open");
+      renderDashboard();
+    });
+
+    document.getElementById("formMalipo").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var db = loadDB();
+      var jengo = sanitizeText(document.getElementById("payJengo").value);
+      var tenantId = Number(document.getElementById("payMpangajiId").value || 0);
+      var tenant = db.wapangaji.find(function(m) { return m.id === tenantId; });
+
+      if (!tenant) {
+        alert("Tafadhali chagua mpangaji aliyesajiliwa kwanza.");
+        return;
+      }
+
+      var kiasi = Number(document.getElementById("payKiasi").value || 0);
+      var miezi = Number(document.getElementById("payMiezi").value || 1);
+      var njia = sanitizeText(document.getElementById("payNjia").value);
+      var today = new Date().toISOString().slice(0, 10);
+
+      var baseDate = (tenant.hali === "Amelipa" && tenant.kodiInaisha > today) ? tenant.kodiInaisha : (tenant.tareheKuingia || today);
+      var newExp = addMonthsStr(baseDate, miezi);
+
+      tenant.kiasiKilicholipwa = Number(tenant.kiasiKilicholipwa || 0) + kiasi;
+      tenant.miezi = Number(tenant.miezi || 0) + miezi;
+      tenant.hali = "Amelipa";
+      tenant.kodiInaisha = newExp;
+
+      db.malipo.unshift({
+        id: Date.now(),
+        jengo: jengo,
+        mpangaji: tenant.jina,
+        chumba: tenant.chumba,
+        kiasi: kiasi,
+        miezi: miezi,
+        njia: njia,
+        tarehe: today,
+        kodiInaisha: newExp
+      });
+
+      saveDB(db);
+      this.reset();
+      document.getElementById("modalMalipo").classList.remove("open");
+      renderDashboard();
+    });
+
+    document.getElementById("tbodyWapangaji").addEventListener("click", function(e) {
+      var btn = e.target.closest(".btn-hama");
+      if (!btn) return;
+      var id = Number(btn.getAttribute("data-id"));
+      if (!confirm("Je, una uhakika mpangaji huyu amehama? Chumba kitakuwa wazi.")) return;
+      var db = loadDB();
+      db.wapangaji = db.wapangaji.filter(function(m) { return m.id !== id; });
+      saveDB(db);
+      renderDashboard();
+      renderSheetData("wapangaji");
+    });
+
+    document.getElementById("tbodyMalipo").addEventListener("click", function(e) {
+      var btn = e.target.closest(".link-risiti");
+      if (!btn) return;
+      var payId = Number(btn.getAttribute("data-id"));
+      var db = loadDB();
+      var p = db.malipo.find(function(x) { return x.id === payId; });
+      if (!p) return;
+      document.getElementById("risitiContent").innerHTML =
+        '<h4>WORLD LIVE � KODI</h4>' +
+        '<div style="text-align:center;font-size:12px;margin-bottom:12px;">RISITI HALALI YA MALIPO YA KODI</div>' +
+        '<div class="receipt-row"><span>Jengo:</span><strong>' + sanitizeText(p.jengo) + '</strong></div>' +
+        '<div class="receipt-row"><span>Mpangaji:</span><strong>' + sanitizeText(p.mpangaji) + (p.chumba ? ' (Chumba ' + sanitizeText(p.chumba) + ')' : '') + '</strong></div>' +
+        '<div class="receipt-row"><span>Kiasi Kilicholipwa:</span><strong>' + fmtMoney(p.kiasi) + ' TZS</strong></div>' +
+        '<div class="receipt-row"><span>Idadi ya Miezi:</span><strong>' + Number(p.miezi) + '</strong></div>' +
+        '<div class="receipt-row"><span>Njia ya Malipo:</span><strong>' + sanitizeText(p.njia) + '</strong></div>' +
+        '<div class="receipt-row"><span>Tarehe ya Malipo:</span><strong>' + sanitizeText(p.tarehe) + '</strong></div>' +
+        '<div class="receipt-row"><span>Kodi Inaisha:</span><strong>' + sanitizeText(p.kodiInaisha) + '</strong></div>';
+      document.getElementById("modalRisiti").classList.add("open");
+      alignAtTopButtons();
+    });
+
+    document.getElementById("btnPrintReceipt").addEventListener("click", function() {
+      window.print();
+    });
+
+    function openRoomsModal(mode) {
+      var db = loadDB();
+      var titleEl = document.getElementById("modalRoomsTitle");
+      var bodyEl = document.getElementById("modalRoomsBody");
+      titleEl.textContent = mode === "free" ? "Vilivyo Wazi" : (mode === "taken" ? "Vilivyo Chukuliwa" : "Jumla ya Vyumba");
+
+      var html = "";
+      db.majengo.forEach(function(j) {
+        var takenMap = {};
+        db.wapangaji.forEach(function(m) {
+          if (m.jengo === j.jina) takenMap[m.chumba] = m;
+        });
+        var chips = [];
+        for (var i = 1; i <= j.idadi; i++) {
+          var num = pad2(i);
+          var isTaken = !!takenMap[num];
+          if (mode === "free" && isTaken) continue;
+          if (mode === "taken" && !isTaken) continue;
+          chips.push('<div class="room-chip ' + (isTaken ? 'taken' : 'free') + '" title="' + (isTaken ? sanitizeText(takenMap[num].jina) : 'Wazi') + '">Chumba ' + num + '</div>');
+        }
+        html += '<div class="bldg-room-group"><div class="bldg-room-title">' + sanitizeText(j.jina) + ' (' + chips.length + ')</div><div class="rooms-grid">' + chips.join("") + '</div></div>';
+      });
+
+      bodyEl.innerHTML = html || "<p>Hakuna vyumba vilivyopatikana.</p>";
+      openFormModal("modalRooms");
+    }
+
+    document.getElementById("boxAllRooms").addEventListener("click", function() { openRoomsModal("all"); });
+    document.getElementById("boxFreeRooms").addEventListener("click", function() { openRoomsModal("free"); });
+    document.getElementById("boxTakenRooms").addEventListener("click", function() { openRoomsModal("taken"); });
+
+    document.getElementById("chkAllMp").addEventListener("change", function() {
+      var ch = this.checked;
+      document.querySelectorAll(".chk-mp").forEach(function(cb) { cb.checked = ch; });
+    });
+    document.getElementById("chkAllPay").addEventListener("change", function() {
+      var ch = this.checked;
+      document.querySelectorAll(".chk-pay").forEach(function(cb) { cb.checked = ch; });
+    });
+
+    function exportBackup() {
+      var db = loadDB();
+      var blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Kodi_Manager_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+    }
+    document.getElementById("btnExport1").addEventListener("click", exportBackup);
+    document.getElementById("btnExport2").addEventListener("click", exportBackup);
+
+    document.getElementById("btnImport1").addEventListener("click", function() {
+      document.getElementById("restoreFileInput").click();
+    });
+    document.getElementById("btnImport2").addEventListener("click", function() {
+      document.getElementById("restoreFileInput").click();
+    });
+
+    document.getElementById("restoreFileInput").addEventListener("change", function(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".json") || file.size > 5 * 1024 * 1024) {
+        alert("Ulinzi wa Usalama: Faili hili limekataliwa! Tumia faili halali la .json (lisilozidi 5MB).");
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var rawText = ev.target.result;
+          if (containsMaliciousPayload(rawText)) {
+            alert("TAHADHARI YA VIRUSI/MALWARE: Faili hili lina kodi hatarishi na limezuiwa!");
+            return;
+          }
+          var parsed = JSON.parse(rawText);
+          if (parsed && Array.isArray(parsed.majengo) && Array.isArray(parsed.wapangaji) && Array.isArray(parsed.malipo)) {
+            saveDB(parsed);
+            renderDashboard();
+            renderSheetData("wapangaji");
+            renderSheetData("malipo");
+            alert("Taarifa zimerejeshwa kwa usalama!");
+          } else {
+            alert("Muundo wa faili la Backup si sahihi.");
+          }
+        } catch (err) {
+          alert("Faili limeharibika au si sahihi.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function renderSheetData(type) {
+      var db = loadDB();
+      var selId = type === "wapangaji" ? "selFilterWapangaji" : "selFilterMalipo";
+      var sel = document.getElementById(selId);
+
+      sel.innerHTML = '<option value="ALL">Majengo Yote</option>';
+      db.majengo.forEach(function(j) {
+        var opt = document.createElement("option");
+        opt.value = j.jina;
+        opt.textContent = j.jina;
+        sel.appendChild(opt);
+      });
+      sel.value = currentSheetFilter;
+
+      var filterLabel = currentSheetFilter === "ALL" ? "Majengo Yote" : currentSheetFilter;
+      var filteredPayments = db.malipo.filter(function(p) {
+        return currentSheetFilter === "ALL" || p.jengo === currentSheetFilter;
+      });
+      var bldgMoney = 0;
+      filteredPayments.forEach(function(p) { bldgMoney += Number(p.kiasi || 0); });
+
+      if (type === "wapangaji") {
+        document.getElementById("titleSheetWapangaji").textContent = "Wapangaji waliopo sasa � " + filterLabel;
+        document.getElementById("revBadge1").textContent = "Mapato ya Jumla: " + fmtMoney(bldgMoney) + " TZS";
+        var filteredTenants = db.wapangaji.filter(function(m) {
+          return currentSheetFilter === "ALL" || m.jengo === currentSheetFilter;
+        });
+        document.getElementById("tbodyWapangaji").innerHTML = filteredTenants.map(function(m, idx) {
+          var isPaid = m.hali === "Amelipa" && Number(m.kiasiKilicholipwa || 0) > 0;
+          var daysLeft = getDaysRemaining(m.kodiInaisha);
+          var isNearExpiry = isPaid && daysLeft <= 7;
+          var statusBadge = !isPaid
+            ? '<span class="badge-unpaid">Hajalipa</span>'
+            : (daysLeft < 0
+                ? '<span class="badge-unpaid">Muda Umeisha</span>'
+                : (isNearExpiry
+                    ? '<span class="badge-warn">&#9888; Zimebaki siku ' + daysLeft + '</span>'
+                    : '<span class="badge-paid">Amelipa</span>'));
+
+          var subNote = isPaid
+            ? '(Amelipa miezi ' + Number(m.miezi) + ' @ ' + fmtMoney(m.kodiMwezi) + ')'
+            : '(Kodi: ' + fmtMoney(m.kodiMwezi) + '/mwezi � Hajalipa)';
+
+          return '<tr class="' + (isNearExpiry ? 'row-warning' : '') + '">' +
+            '<td><input type="checkbox" class="chk-mp" value="' + Number(m.id) + '"></td>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + sanitizeText(m.jina) + '</strong><br><small style="color:var(--text-muted)">' + sanitizeText(m.jengo) + '</small></td>' +
+            '<td><strong>' + sanitizeText(m.chumba) + '</strong></td>' +
+            '<td><strong>' + fmtMoney(m.kiasiKilicholipwa) + '</strong><br><small style="color:var(--text-muted)">' + subNote + '</small></td>' +
+            '<td>' + statusBadge + '</td>' +
+            '<td><button type="button" class="btn-hama" data-id="' + Number(m.id) + '">Amehama</button></td>' +
+            '<td>' + sanitizeText(m.simu) + '</td>' +
+            '<td>' + sanitizeText(m.kodiInaisha) + '</td>' +
+          '</tr>';
+        }).join("") || '<tr><td colspan="9" style="text-align:center;">Hakuna mpangaji aliyesajiliwa bado.</td></tr>';
+      } else {
+        document.getElementById("titleSheetMalipo").textContent = "Malipo ya Hivi Karibuni � " + filterLabel;
+        document.getElementById("revBadge2").textContent = "Mapato ya Jumla: " + fmtMoney(bldgMoney) + " TZS";
+        document.getElementById("tbodyMalipo").innerHTML = filteredPayments.map(function(p, idx) {
+          return '<tr>' +
+            '<td><input type="checkbox" class="chk-pay" value="' + Number(p.id) + '"></td>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + sanitizeText(p.mpangaji) + '</strong><br><small style="color:var(--text-muted)">' + sanitizeText(p.jengo) + (p.chumba ? ' � Chumba ' + sanitizeText(p.chumba) : '') + '</small></td>' +
+            '<td><strong>' + fmtMoney(p.kiasi) + '</strong></td>' +
+            '<td>' + Number(p.miezi) + '</td>' +
+            '<td>' + sanitizeText(p.njia) + '</td>' +
+            '<td>' + sanitizeText(p.tarehe) + '</td>' +
+            '<td>' + sanitizeText(p.kodiInaisha) + '</td>' +
+            '<td><button type="button" class="link-risiti" data-id="' + Number(p.id) + '">Risiti</button></td>' +
+          '</tr>';
+        }).join("") || '<tr><td colspan="9" style="text-align:center;">Hakuna rekodi ya malipo bado.</td></tr>';
+      }
+    }
+
+    function renderDashboard() {
+      var db = loadDB();
+
+      var totalRooms = 0;
+      db.majengo.forEach(function(j) { totalRooms += Number(j.idadi || 0); });
+      var takenRooms = db.wapangaji.length;
+      var freeRooms = Math.max(0, totalRooms - takenRooms);
+
+      document.getElementById("statTotalRooms").textContent = totalRooms;
+      document.getElementById("statFreeRooms").textContent = freeRooms;
+      document.getElementById("statTakenRooms").textContent = takenRooms;
+
+      var nearCount = db.wapangaji.filter(function(m) {
+        return m.hali === "Amelipa" && getDaysRemaining(m.kodiInaisha) <= 7;
+      }).length;
+      var alertBanner = document.getElementById("expiryAlertBanner");
+      if (nearCount > 0) {
+        alertBanner.style.display = "flex";
+        document.getElementById("expiryAlertText").innerHTML = "&#9888; Tahadhari: Wapangaji " + nearCount + " kodi yao inakaribia kuisha (Siku &le; 7)";
+      } else {
+        alertBanner.style.display = "none";
+      }
+
+      var pillsContainer = document.getElementById("bldgPillsContainer");
+      pillsContainer.innerHTML = "";
+      db.majengo.forEach(function(j) {
+        var tk = db.wapangaji.filter(function(m) { return m.jengo === j.jina; }).length;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bldg-pill-btn";
+        btn.textContent = j.jina + " (" + j.idadi + " vyumba | Wapangaji: " + tk + ")";
+        btn.addEventListener("click", function() {
+          openSectionSheet("wapangaji", j.jina);
+        });
+        pillsContainer.appendChild(btn);
+      });
+
+      document.getElementById("badgeCountWapangaji").textContent = db.wapangaji.length;
+      document.getElementById("badgeCountMalipo").textContent = db.malipo.length;
+      alignAtTopButtons();
+    }
+
+    function bootApp() {
+      var st = getAccessStatus();
+      if (!st.allowed) {
+        showUpgradeScreen();
+        return;
+      }
+      document.getElementById("badgeLicensedInfo").innerHTML = "&#9989; " + sanitizeText(st.label);
+      if (localStorage.getItem(USER_KEY)) {
+        enterDashboard();
+      } else {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("authScreen").style.display = "flex";
+        renderDashboard();
+      }
+    }
+
+    bootApp();
+  });
+})();
+</script>
+<script>
+(function(){
+  function addExitX(){
+    document.querySelectorAll("div,section").forEach(function(el){
+      if(el.textContent && el.textContent.indexOf("Chagua Kifurushi") !== -1 && el.textContent.indexOf("Fungua Mfumo") !== -1 && el.offsetWidth > 250 && el.offsetWidth < 600){
+        if(el.querySelector(".wl-pkg-exit-x")) return;
+        if(getComputedStyle(el).position === "static") el.style.position = "relative";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wl-pkg-exit-x";
+        btn.innerHTML = "&#10005;";
+        btn.title = "Funga";
+        btn.style.cssText = "position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:none;background:#fee2e2;color:#dc2626;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:20;";
+        btn.onclick = function(){
+          var links = el.querySelectorAll("a,button");
+          for(var i=0;i<links.length;i++){
+            if(links[i].textContent && links[i].textContent.indexOf("Rudi kwenye siku za bure") !== -1){ links[i].click(); return; }
+          }
+          var modal = el.closest("[id*='modal' i],[class*='modal' i],[style*='fixed']");
+          if(modal) modal.style.display = "none"; else el.style.display = "none";
+        };
+        el.appendChild(btn);
+      }
+    });
+  }
+  window.addEventListener("DOMContentLoaded", addExitX);
+  setInterval(addExitX, 800);
+})();
+</script>
+</body>
+</html>
+'@
+
+$paths = @(
+    (Join-Path ([Environment]::GetFolderPath("Desktop")) "Kodi_Manager_Simu.html"),
+    (Join-Path $env:USERPROFILE "Desktop\Kodi_Manager_Simu.html"),
+    (Join-Path $env:USERPROFILE "OneDrive\Desktop\Kodi_Manager_Simu.html")
+) | Select-Object -Unique
+
+$savedFile = $null
+foreach ($p in $paths) {
+    $dir = Split-Path $p -Parent
+    if (Test-Path $dir) {
+        [System.IO.File]::WriteAllText($p, $html, [System.Text.Encoding]::UTF8)
+        Write-Host "IMESASISHWA KWENYE: $p" -ForegroundColor Green
+        $savedFile = $p
+    }
+}
+
+if ($savedFile) {
+    Start-Process $savedFile
+}
